@@ -1,39 +1,28 @@
-"""Из корня репозитория: python -m eval.evaluator_langsmith ИМЯ_ДАТАСЕТА"""
+"""Из корня репозитория: python -m eval.evaluator_langsmith data/test.jsonl --dataset hse-rag-test --output test_results.xlsx
+
+Один прогон RAG по вопросам даёт сразу:
+- эксперимент LangSmith на датасете DATASET (датасет создаётся из jsonl, если его нет): трасса каждого
+  ответа (поиск, решения агента, вызовы LLM с расходом токенов) и метрики context_recall,
+  context_precision, answer_correctness, time;
+- Excel-отчёт того же формата, что у eval/evaluator_excel.py.
+В конце датасет с экспериментами открывается по публичной ссылке (печатается в консоль).
+Нужен LANGSMITH_API_KEY в .env или окружении.
+"""
 
 import argparse
-from time import perf_counter
+from pathlib import Path
 
-from langsmith import Client
-
-from eval.eval_functions import score_answer, score_context
-from eval.rag_example import RAG
+from eval.evaluator_excel import evaluate
 
 
-def metrics(outputs, reference_outputs):
-    context = score_context(reference_outputs["gold_context"], outputs["context"])
-    answer = score_answer(reference_outputs["gold_answer"], outputs["answer"])
-    return [
-        {"key": "context_recall", "score": context["context_recall"]},
-        {"key": "context_precision", "score": context["context_precision"]},
-        {"key": "answer_correctness", "score": answer["answer_correctness"], "comment": answer["reason"]},
-        {"key": "time", "score": outputs["time"]},
-    ]
-
-
-def evaluate(dataset_name):
-    system = RAG()
-
-    def answer_question(inputs):
-        start = perf_counter()
-        result = system.rag(inputs["question"])
-        return {**result, "time": perf_counter() - start}
-
-    return Client().evaluate(
-        answer_question, data=dataset_name, evaluators=[metrics], experiment_prefix="rag",
-    )
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("dataset_path", help="Вопросы в формате data/test.jsonl")
+    parser.add_argument("--dataset", default="hse-rag-test", help="Имя датасета в LangSmith")
+    parser.add_argument("--output", type=Path, help="Путь для сохранения Excel-отчёта")
+    args = parser.parse_args()
+    print(evaluate(args.dataset_path, args.output, langsmith_dataset=args.dataset))
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("dataset_name")
-    evaluate(parser.parse_args().dataset_name)
+    main()

@@ -1,6 +1,10 @@
-class RAG:
-    """Шаблон. Здесь можно подготовить или загрузить свой индекс один раз."""
+"""Точка подключения RAG для eval-скриптов: агентный RAG из rag/agent.py.
 
-    def rag(self, question: str) -> dict:
-        """Верните, например, {"answer": "...", "context": [{"doc_id": "domrf_2025_6m", "pages": [14]}]}."""
-        raise NotImplementedError("Подключите здесь своё решение RAG.")
+RAG().rag(question) возвращает {"answer": "...", "context": [{"doc_id": "domrf_2025_6m", "pages": [14]}], "queries": [...]},
+где queries — дополнительные поисковые запросы, которые агент решил сделать (может быть пусто).
+Базовый RAG без агента: rag.pipeline.RAG. Индекс загружается один раз при создании RAG().
+"""
+
+from rag.agent import AgenticRAG as RAG
+
+__all__ = ["RAG"]

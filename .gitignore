@@ -8,3 +8,9 @@ __pycache__/
 outputs/
 index/
 /data/reports/
+.venv-ocr/
+artifacts/cache/
+artifacts/logs/
+artifacts/ocr_parts/
+*.partial.jsonl
+*.experiment.json
