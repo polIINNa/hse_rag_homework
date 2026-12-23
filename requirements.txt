@@ -1,0 +1,8 @@
+pymupdf==1.26.7
+fastembed==0.7.4
+scikit-learn==1.7.2
+snowballstemmer==3.0.1
+openpyxl==3.1.5
+langsmith==0.4.46
+python-dotenv==1.2.1
+requests==2.32.5
